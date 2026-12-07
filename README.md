@@ -1,87 +1,120 @@
+
 # IoT-Based IV Drip Monitoring System
 
-**Major Project | B.Tech Computer Science and Engineering | 2025–2026**  
+**Major Project | B.Tech Computer Science and Engineering | 2025–2026**
+
 **Institution:** I.T.S Engineering College, Greater Noida
 
-An ESP32-based academic prototype for monitoring IV drip drops and estimating the remaining fluid volume and time using load-cell measurements and flow-rate analysis.
+## Project Overview
 
-> **Safety notice:** This is an academic prototype, not a certified medical device. It must not be used to control an infusion or make patient-care decisions.
+An ESP32-based smart IV drip monitoring system designed to monitor IV fluid levels, detect individual drops, calculate flow rate, and estimate remaining fluid volume and time using sensor data and Linear Regression.
 
-## System architecture
+> **Safety Notice:** This is an academic prototype, not a certified medical device. It must not be used for patient-care decisions.
 
-![System architecture](images/system_architecture.png)
+## System Architecture
 
-The load cell is mechanically connected between the IV stand and the IV bottle hanger, so it measures the bottle's total weight (bottle plus remaining fluid). The IR drop sensor is mounted around the drip chamber to detect drops.
+![System Architecture](images/system_architecture.png)
 
-## Main functions in the supplied ESP32 sketch
+## Hardware Setup
 
-- Reads IR drop pulses on GPIO 4.
-- Reads the load cell through the HX711 amplifier (DT: GPIO 32, SCK: GPIO 33).
-- Smooths flow-rate readings using an exponential moving average and a rolling mean.
-- Uses a simple linear-regression calculation on recent flow samples to predict the next flow-rate value.
-- Estimates remaining time from the measured remaining weight and estimated flow rate.
-- Displays flow, time and status on a 16x2 I2C LCD (configured at address `0x27`).
-- Uses a buzzer on GPIO 5 for selected alert states.
+![Equipment Overview](images/equipment_overview.jpg)
 
-**Not implemented in the supplied source code:** Wi-Fi, Blynk, cloud dashboard and remote notifications. These may appear in conceptual material but are not claimed as working features of this code.
+### Hardware Components
 
-## Hardware arrangement
+- **ESP32:** Main microcontroller for sensor data processing.
+- **Load Cell:** Connected between the IV stand and bottle hanger to measure the total weight of the IV bottle.
+- **HX711 Amplifier:** Interfaces the load cell with ESP32.
+- **IR Drop Sensor:** Mounted around the drip chamber to detect individual drops.
+- **16x2 I2C LCD:** Displays flow rate, remaining time, and system status.
+- **Buzzer:** Generates alerts for selected abnormal conditions.
 
-- **Load cell:** between the IV stand and bottle hanger; measures total suspended bottle weight.
-- **HX711:** amplifies/converts the load-cell signal for the ESP32.
-- **IR drop sensor:** mounted at the drip chamber; detects individual drops.
-- **ESP32:** processes the sensor readings and calculates flow and estimated remaining time.
-- **LCD and buzzer:** provide local display and audible alerts.
+## Key Features
 
-See `images/equipment_overview.jpg` for an equipment overview.
+- Real-time IV drop detection and counting.
+- Remaining fluid estimation using load cell measurements.
+- Flow rate calculation.
+- Sensor data smoothing using Exponential Moving Average.
+- Linear Regression-based flow rate prediction.
+- Estimated remaining fluid time calculation.
+- LCD-based real-time monitoring.
+- Buzzer alerts for abnormal conditions.
 
-## Repository structure
+## Technologies Used
+
+- ESP32
+- Embedded C/C++
+- Arduino IDE
+- IR Drop Sensor
+- Load Cell
+- HX711 Amplifier
+- 16x2 I2C LCD
+- Linear Regression
+- Exponential Moving Average
+
+## Working Principle
+
+1. The load cell measures the total weight of the suspended IV bottle.
+2. The HX711 amplifier sends the load cell readings to the ESP32.
+3. The IR sensor detects and counts individual drops in the drip chamber.
+4. ESP32 processes the sensor data and calculates the flow rate.
+5. Linear Regression is used to predict the next flow-rate value.
+6. The system estimates the remaining fluid volume and time.
+7. Results are displayed on the LCD, with buzzer alerts for selected conditions.
+
+## Repository Structure
 
 ```text
-.
+iot-based-iv-drip-monitoring-system/
+│
 ├── src/
 │   └── maincode.ino
+│
 ├── calibration/
 │   └── load_cell_calibration.ino
+│
 ├── images/
 │   ├── system_architecture.png
 │   └── equipment_overview.jpg
+│
 ├── docs/
-│   └── Major_Project_Report_Public.pdf
-└── README.md
+│   └── projectreport.pdf
+│
+├── README.md
+└── .gitignore
 ```
 
-## Arduino IDE setup
+## Installation and Setup
 
-1. Install ESP32 board support in Arduino IDE.
-2. Install the `HX711` library.
-3. Install a compatible `LiquidCrystal_I2C` library.
-4. Open `src/maincode.ino` and select the correct ESP32 board and serial port.
-5. Check the wiring, sensor output polarity, LCD I2C address, drop-volume factor and thresholds against your actual hardware before powering the setup.
+1. Install Arduino IDE.
+2. Install ESP32 board support.
+3. Install the HX711 library.
+4. Install a compatible LiquidCrystal_I2C library.
+5. Open `src/maincode.ino`.
+6. Select the appropriate ESP32 board and COM port.
+7. Verify sensor connections and load cell calibration before testing.
 
-## Load-cell calibration
+## Load Cell Calibration
 
-1. Open `calibration/load_cell_calibration.ino`.
-2. Upload it to the ESP32 with the load cell and HX711 connected.
-3. Tare with no load, then place a known reference mass.
-4. Enter the known mass in grams in Serial Monitor (115200 baud) and note the calculated calibration factor.
-5. Verify the factor with more than one known mass. Update `calibration_factor` in `src/maincode.ino` only after validation.
+The separate calibration program is available in:
 
-The supplied main sketch currently contains `calibration_factor = 762.63`; this is a project-specific value and must be calibrated for the actual load cell and mounting arrangement.
+`calibration/load_cell_calibration.ino`
 
-## Important assumptions and limitations
+Upload this program to the ESP32, use a known reference weight, and calculate the calibration factor. Verify the calibration before using it in the main program.
 
-- The sketch uses an approximate `1 g = 1 mL` conversion. Bottle tare weight and actual fluid density are not separately accounted for in the supplied code.
-- The linear regression predicts a future flow-rate value; remaining time is then calculated from estimated remaining volume divided by estimated flow.
-- The configured drop-volume factor (`0.05 mL/drop`) and flow thresholds are code settings and need experimental verification; they are not clinical limits.
-- Sensor polarity, mechanical stability, calibration and measurement accuracy need validation on the physical prototype.
-- This repository does not provide clinical validation or independently verified accuracy results.
+## Important Notes
 
-## Project documentation
+- Remaining fluid estimation uses an approximate weight-to-volume conversion.
+- Load cell calibration and sensor accuracy require experimental validation.
+- Wi-Fi, Blynk and cloud notifications are not implemented in the supplied source code.
+- This project is an academic prototype and has not been clinically validated.
 
-The public-copy project report is in `docs/`. Personal email addresses and student roll numbers were redacted from the copy prepared for public sharing. Review the PDF visually before publishing, and ensure all team members agree to public release.
+## Project Team
 
-## Team
+- Hemant Kumar
+- Manish Kumar Yadav
+- Deeksha Kumari
+- Nishu Kumari
 
-Hemant Kumar, Manish Kumar Yadav, Deeksha Kumari and Nishu Kumari  
-I.T.S Engineering College, Greater Noida
+**Institution:** I.T.S Engineering College, Greater Noida
+
+**Academic Year:** 2025–2026
